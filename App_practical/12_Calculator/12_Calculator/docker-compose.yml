@@ -22,4 +22,3 @@ services:
       - "0.0.0.0:5012:5012"
     depends_on:
       - mariadb
-  

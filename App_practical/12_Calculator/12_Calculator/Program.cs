@@ -2,12 +2,11 @@ using _12_Calculator.Data;
 using _12_Calculator.Services;
 using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
-using OpenTelemetry.Metrics;
+using Prometheus; 
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-
 
 string? mariadbCS = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<CalculatorContext>(options =>
@@ -15,15 +14,6 @@ builder.Services.AddDbContext<CalculatorContext>(options =>
 
 builder.Services.AddSingleton<KafkaProducerHandler>();
 builder.Services.AddSingleton<KafkaProducerService<Null, string>>();
-
-
-//builder.Services.AddOpenTelemetry()
-    //.WithMetrics(meterProviderBuilder =>
-    //{
-      //  meterProviderBuilder.AddPrometheusExporter();
-      
-       // meterProviderBuilder.AddMeter("Microsoft.AspNetCore.Hosting", "Microsoft.AspNetCore.Server.Kestrel");
-   // });
 
 var app = builder.Build();
 
@@ -37,8 +27,10 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
 
+app.UseHttpMetrics();
 
-//app.MapPrometheusScrapingEndpoint();
+
+app.MapMetrics();
 
 app.MapControllerRoute(
     name: "default",
